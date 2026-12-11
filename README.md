@@ -12,6 +12,14 @@ works on mainline Linux 5.4 — it encodes 720p in about 6 ms per frame and
 
 Tested on an **Orange Pi Zero Plus 2 (H5)**, kernel `5.4.65-sunxi64`, aarch64.
 
+This repository exists for a practical reason: the H5 dates from around 2016,
+official firmware has not been updated in years, and the usual community images
+ship no working hardware encoder. The boards themselves are still fine, but
+anything involving video falls back to software encoding, with the power draw
+and heat that implies. This driver brings the chip's own H.264 encoder back to
+mainline Linux, so these old boards keep working and the CPU stays free for
+other things.
+
 ---
 
 ## Why this exists
