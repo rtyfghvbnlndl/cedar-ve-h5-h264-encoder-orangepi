@@ -1,3 +1,5 @@
+**English** | [简体中文](README.zh-CN.md)
+
 # Hardware H.264 encoder for Allwinner H5 (kernel driver)
 
 This repository contains a Linux kernel driver for the **Allwinner Video
