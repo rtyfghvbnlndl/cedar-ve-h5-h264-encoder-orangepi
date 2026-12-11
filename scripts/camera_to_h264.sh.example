@@ -1,0 +1,25 @@
+#!/bin/sh
+# EXAMPLE ONLY - needs the Allwinner userspace encoder, which is NOT part of
+# this repository (see docs/USERSPACE.md).
+#
+# OV5640 -> sun6i-csi (YU12) -> encoder -> H.264
+#
+# Expects `h5enc` (a thin stdin/stdout wrapper around the CedarC encoder) in
+# the current directory or in $PATH.
+#
+# Result on an Orange Pi Zero Plus 2: 300 frames of 1280x720 in ~10.5 s
+# (~28 fps, the sensor tops out at ~28.6 fps), ~4.2 Mbit/s.
+set -e
+
+W=${W:-1280}
+H=${H:-720}
+FRAMES=${FRAMES:-300}
+OUT=${OUT:-camera.264}
+ENC=${ENC:-h5enc}
+
+# sensor format first, then the CSI node, then stream
+media-ctl -d /dev/media0 -V "\"ov5640 0-003c\":0[fmt:UYVY8_2X8/${W}x${H}]"
+v4l2-ctl -d /dev/video0 --set-fmt-video=width=${W},height=${H},pixelformat=YU12
+
+v4l2-ctl -d /dev/video0 --stream-mmap=8 --stream-count=${FRAMES} --stream-to=- \
+	2>/dev/null | $ENC -i - -o - -f 0 -s 720 -d 720 -n 100000000 > "$OUT"

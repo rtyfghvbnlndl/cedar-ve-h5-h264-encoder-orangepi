@@ -1,0 +1,46 @@
+cedar-ve-h5 - provenance and third-party notices
+================================================
+
+kernel/cedar_ve/cedar_ve.c, cedar_ve.h
+-------------------------------------
+
+Original driver: Allwinner Technology Co., Ltd. (formerly Reuuimlla
+Technology), drivers/media/cedar_ve, author fangning <fangning@allwinnertech.com>.
+
+    (C) Copyright 2010-2016 Reuuimlla Technology Co., Ltd.
+    Licensed under the GNU General Public License, version 2 or later
+    (stated in the file header), MODULE_LICENSE("GPL").
+
+The copy in this repository started from the mainline backport maintained at
+https://github.com/aodzip/cedar ("VideoEngine driver based on Allwinner H6
+Homlet BSP", no license file, but the source it carries is the Allwinner GPL
+driver above), and was then modified for sun50iw2p1 / Linux 5.4:
+
+  - added the "allwinner,sun50i-h5-video-engine" match
+  - reserved-memory optional, CMA fallback, adaptive CMA size
+  - sunxi_sram_claim() path for the VE SRAM on H5
+  - 32-bit env_info ABI, pool mmap offset handling and bounds checks
+  - write-1-to-clear status ack, polling wait replaced by a real IRQ wait
+  - request_irq() registration (was missing upstream)
+  - SET_VE_FREQ: set pll-ve + ve instead of the AHB clock
+  - no-op __exit (teardown deadlocks on H5)
+
+kernel/ion_shim/ion_shim.c
+--------------------------
+
+Written for this project. GPL-2.0 (required: it uses EXPORT_SYMBOL_GPL
+dma_buf_export / dma_buf_fd / dma_buf_put).
+
+Reference only, no code copied
+------------------------------
+
+  - Bootlin cedrus H.264 encoder driver (cedrus/h264-encoding branch),
+    GPL-2.0, used to decode the H5 VE register layout and status bits.
+  - Jens Kuske's cedar H.264 experiments (GPL-2.0), used earlier while
+    probing the encoder sequence.
+
+Trademarks
+----------
+
+Allwinner is a trademark of Allwinner Technology Co., Ltd. This project is
+not affiliated with, sponsored or endorsed by Allwinner.

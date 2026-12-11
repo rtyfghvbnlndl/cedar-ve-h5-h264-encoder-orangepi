@@ -1,0 +1,25 @@
+# build artifacts
+*.o
+*.ko
+*.mod
+*.mod.c
+*.symvers
+*.order
+.tmp_versions/
+modules.order
+
+# never commit proprietary Allwinner userspace blobs
+*.so
+*.so.*
+*.a
+
+# test media
+*.yuv
+*.264
+*.h264
+*.bin
+
+# editor / OS
+*~
+.DS_Store
+.vscode/
