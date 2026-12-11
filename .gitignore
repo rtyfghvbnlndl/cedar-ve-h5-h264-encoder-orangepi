@@ -8,10 +8,11 @@
 .tmp_versions/
 modules.order
 
-# never commit proprietary Allwinner userspace blobs
+# never commit proprietary Allwinner userspace files
 *.so
 *.so.*
 *.a
+userspace/
 
 # test media
 *.yuv

@@ -1,0 +1,92 @@
+#!/bin/sh
+# EXAMPLE ONLY - fetch Allwinner's proprietary CedarC userspace encoder and
+# build the two libraries that are only shipped as sources.
+#
+# Nothing fetched here is covered by this project's license. Read
+# docs/USERSPACE.md first. Allwinner code is "All rights reserved", the
+# upstream mirror has no LICENSE file, so do not redistribute the result.
+#
+# Usage:
+#   sh fetch-userspace.sh.example --yes            -> creates ./userspace/
+#   HTTPS_PROXY=http://host:port sh ... --yes      -> behind a proxy
+#
+# Result: ./userspace/{lib,inc,src,demoVencoder}
+set -e
+
+[ "$1" = "--yes" ] || {
+	cat <<'EOF'
+This downloads Allwinner proprietary code (no license grant) for local
+testing only. Re-run with --yes if you understand that, and do not
+redistribute the downloaded files.
+EOF
+	exit 1
+}
+
+AOD=${AOD:-https://raw.githubusercontent.com/aodzip/libcedarc/master}
+CAL=${CAL:-https://raw.githubusercontent.com/CalvinXu17/libcedarc/master}
+DEST=${DEST:-./userspace}
+
+mkdir -p "$DEST/lib" "$DEST/inc" \
+         "$DEST/src/base" "$DEST/src/memory/ionMemory" \
+         "$DEST/src/memory/secureMemory"
+
+fetch() { # <url> <local path>
+	echo "  $(basename "$2")"
+	curl -fsSL --max-time 120 -o "$2" "$1"
+}
+
+echo "==> headers"
+fetch "$AOD/include/vencoder.h"          "$DEST/inc/vencoder.h"
+fetch "$AOD/include/veAdapter.h"         "$DEST/inc/veAdapter.h"
+fetch "$AOD/include/memoryAdapter.h"     "$DEST/inc/memoryAdapter.h"
+fetch "$AOD/include/cdc_config.h"        "$DEST/inc/cdc_config.h"
+fetch "$AOD/include/typedef.h"           "$DEST/inc/typedef.h"
+fetch "$AOD/include/sc_interface.h"      "$DEST/inc/sc_interface.h"
+fetch "$AOD/include/veInterface.h"       "$DEST/inc/veInterface.h"
+fetch "$AOD/base/include/log.h"          "$DEST/inc/log.h"
+fetch "$AOD/base/include/CdcUtil.h"      "$DEST/inc/CdcUtil.h"
+fetch "$AOD/base/include/CdcMessageQueue.h" "$DEST/inc/CdcMessageQueue.h"
+fetch "$AOD/base/include/cdc_version.h"  "$DEST/inc/cdc_version.h"
+fetch "$AOD/base/include/CdcSysinfo.h"   "$DEST/inc/CdcSysinfo.h"
+
+echo "==> prebuilt libraries"
+fetch "$AOD/library/toolchain-sunxi-aarch64-glibc/libvencoder.so" \
+      "$DEST/lib/libvencoder.so"
+fetch "$AOD/library/toolchain-sunxi-aarch64-glibc/libVE.so" \
+      "$DEST/lib/libVE.so"
+
+echo "==> sources for libcdc_base / libMemAdapter"
+fetch "$AOD/base/CdcIonUtil.c"           "$DEST/src/base/CdcIonUtil.c"
+fetch "$AOD/base/CdcMessageQueue.c"      "$DEST/src/base/CdcMessageQueue.c"
+fetch "$AOD/base/CdcSysinfo.c"           "$DEST/src/base/CdcSysinfo.c"
+fetch "$AOD/memory/memoryAdapter.c"      "$DEST/src/memory/memoryAdapter.c"
+fetch "$AOD/memory/ionMemory/ionAlloc.c" "$DEST/src/memory/ionMemory/ionAlloc.c"
+fetch "$AOD/memory/ionMemory/ionAllocEntry.h" \
+      "$DEST/src/memory/ionMemory/ionAllocEntry.h"
+fetch "$AOD/memory/ionMemory/ionAllocList.h" \
+      "$DEST/src/memory/ionMemory/ionAllocList.h"
+fetch "$AOD/memory/secureMemory/secureAllocEntry.h" \
+      "$DEST/src/memory/secureMemory/secureAllocEntry.h"
+
+echo "==> demo"
+fetch "$AOD/demo/vencoderDemo/EncoderTest.c" "$DEST/src/EncoderTest.c"
+fetch "$CAL/demo/vencoderDemo/avtimer.c"     "$DEST/src/avtimer.c"
+fetch "$CAL/demo/vencoderDemo/avtimer.h"     "$DEST/src/avtimer.h"
+
+# glibc's <sys/time.h> already declares gettimeofday; the demo redeclares it
+sed -i '/^extern int gettimeofday/d' "$DEST/src/EncoderTest.c"
+
+echo "==> building"
+cd "$DEST"
+gcc -shared -fPIC -O2 -Iinc -Isrc/base -Isrc/memory \
+	-o lib/libcdc_base.so src/base/*.c -lpthread
+gcc -shared -fPIC -O2 -Iinc -Isrc/base -Isrc/memory \
+	-o lib/libMemAdapter.so src/memory/memoryAdapter.c \
+	src/memory/ionMemory/ionAlloc.c -Llib -lcdc_base -lpthread
+gcc -O2 -Iinc -o demoVencoder src/EncoderTest.c src/avtimer.c \
+	-Llib -lvencoder -lVE -lcdc_base -lMemAdapter -lpthread -lm -lrt
+
+echo
+echo "done: $DEST/demoVencoder"
+echo "run:  sudo LD_LIBRARY_PATH=$DEST/lib $DEST/demoVencoder \\"
+echo "        -i frames.yuv -o out.264 -f 0 -s 720 -d 720 -n 30"
