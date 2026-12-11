@@ -1,7 +1,10 @@
 # AGENTS.md
 
 Working instructions for AI coding agents in this repository.
-Human-facing documentation lives in [`README.md`](README.md).
+
+> If you are a **human**, read [`README.md`](README.md) (English) or
+> [`README.zh-CN.md`](README.zh-CN.md) (简体中文) instead — this file is about
+> build/test loops and repo rules, not about using the driver.
 
 ## What this repository is
 

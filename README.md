@@ -2,6 +2,9 @@
 
 # Hardware H.264 encoder for Allwinner H5 (kernel driver)
 
+> **AI agents:** stop here and read [`AGENTS.md`](AGENTS.md) instead — it has
+> the rules, the build/test loop, and the failure signatures for this repo.
+
 This repository contains a Linux kernel driver for the **Allwinner Video
 Engine (VE) on the H5 / `sun50iw2p1`**. With it, the on-chip H.264 encoder
 works on mainline Linux 5.4 — it encodes 720p in about 6 ms per frame and
